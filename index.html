@@ -1,0 +1,2593 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Suspicious Desk Drawer Maze</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='6' y='10' width='52' height='44' rx='6' fill='%235c3a21' stroke='%232e1b0e' stroke-width='4'/%3E%3Crect x='12' y='16' width='40' height='32' rx='3' fill='%239b693c'/%3E%3Ccircle cx='24' cy='28' r='7' fill='%23d9e3ec' stroke='%23475569' stroke-width='2'/%3E%3Ccircle cx='22' cy='26' r='2.2' fill='%23ffffff'/%3E%3Cpath d='M36 22 h12 v14 h-12 z' fill='%23fde047' transform='rotate(8 42 29)'/%3E%3Ccircle cx='44' cy='40' r='5' fill='%23111827' stroke='%23eab308' stroke-width='2'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg-dark: #16110d;
+      --wood-rim: #4b2d18;
+      --wood-rim-dark: #2a170b;
+      --brass: #e0b354;
+      --brass-dim: #9c772c;
+      --cream: #f5ebd9;
+      --muted: #b8a590;
+      --paper: #fef08a;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 50% 35%, #2f2218 0%, #1a130e 58%, #0e0a07 100%);
+      color: var(--cream);
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    /* Subtle desk surface texture */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        repeating-linear-gradient(
+          90deg,
+          rgba(255, 220, 180, 0.015) 0px,
+          rgba(255, 220, 180, 0.015) 2px,
+          transparent 2px,
+          transparent 18px
+        ),
+        radial-gradient(ellipse at 50% 45%, rgba(255, 198, 120, 0.09), transparent 65%);
+      z-index: 0;
+    }
+
+    .app {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px 12px;
+      gap: 8px;
+    }
+
+    /* Minimal sleek top HUD */
+    .hud {
+      width: 100%;
+      max-width: 960px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      z-index: 10;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .drawer-tag {
+      background: linear-gradient(180deg, #3c2516, #28180e);
+      border: 1px solid rgba(224, 179, 84, 0.45);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 230, 180, 0.12);
+      border-radius: 10px;
+      padding: 6px 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brass-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #fff3c4, var(--brass));
+      box-shadow: 0 0 8px rgba(224, 179, 84, 0.55);
+      flex-shrink: 0;
+    }
+
+    .drawer-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      color: var(--cream);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .stats-pill {
+      font-size: 0.78rem;
+      font-variant-numeric: tabular-nums;
+      color: var(--muted);
+      background: rgba(20, 14, 10, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 999px;
+      padding: 5px 10px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .stats-pill strong {
+      color: var(--brass);
+      font-weight: 600;
+    }
+
+    .controls-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    button.btn {
+      appearance: none;
+      border: 1px solid rgba(224, 179, 84, 0.35);
+      background: linear-gradient(180deg, rgba(64, 41, 25, 0.92), rgba(38, 24, 14, 0.95));
+      color: var(--cream);
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: 9px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 240, 210, 0.12);
+      transition: transform 0.1s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+
+    button.btn:hover {
+      border-color: rgba(224, 179, 84, 0.75);
+      background: linear-gradient(180deg, rgba(78, 50, 31, 0.96), rgba(48, 30, 18, 0.96));
+    }
+
+    button.btn:active {
+      transform: translateY(1px) scale(0.97);
+    }
+
+    button.btn.active {
+      border-color: #4ade80;
+      color: #dcfce7;
+      box-shadow: 0 0 12px rgba(74, 222, 128, 0.28);
+    }
+
+    button.btn.slam-btn {
+      border-color: rgba(248, 113, 113, 0.45);
+    }
+
+    button.btn.slam-btn:hover {
+      border-color: rgba(248, 113, 113, 0.85);
+    }
+
+    /* Stage containing the 3D tilted drawer */
+    .stage {
+      flex: 1;
+      width: 100%;
+      max-width: 960px;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      perspective: 1200px;
+    }
+
+    .drawer-shadow {
+      position: absolute;
+      width: 80%;
+      height: 75%;
+      border-radius: 22px;
+      background: rgba(0, 0, 0, 0.65);
+      filter: blur(28px);
+      transform: translate3d(0px, 24px, -40px);
+      pointer-events: none;
+      transition: transform 0.06s linear;
+    }
+
+    .drawer-shell {
+      position: relative;
+      padding: 16px;
+      border-radius: 16px;
+      background:
+        linear-gradient(145deg, #684124 0%, #4b2d17 45%, #341d0e 100%);
+      border: 2px solid #241308;
+      box-shadow:
+        0 26px 50px rgba(0, 0, 0, 0.65),
+        inset 0 2px 2px rgba(255, 215, 165, 0.25),
+        inset 0 -3px 6px rgba(0, 0, 0, 0.55);
+      transform-style: preserve-3d;
+      will-change: transform;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Brass drawer pull handle on bottom edge */
+    .drawer-handle {
+      position: absolute;
+      bottom: -9px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 108px;
+      height: 14px;
+      border-radius: 0 0 9px 9px;
+      background: linear-gradient(180deg, #b88b3a, #f2d07b 55%, #8a6422 100%);
+      border: 1px solid #45300d;
+      box-shadow: 0 6px 12px rgba(0, 0, 0, 0.55);
+      pointer-events: none;
+    }
+
+    .drawer-handle::after {
+      content: "";
+      position: absolute;
+      inset: 3px 18px 4px;
+      border-radius: 4px;
+      background: rgba(35, 20, 8, 0.65);
+    }
+
+    /* Inner recess shadow rim */
+    .canvas-wrap {
+      position: relative;
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow:
+        inset 0 0 0 2px rgba(30, 15, 6, 0.75),
+        0 1px 0 rgba(255, 225, 180, 0.18);
+      background: #8b5a34;
+    }
+
+    canvas#drawerCanvas {
+      display: block;
+      touch-action: none;
+      cursor: grab;
+    }
+
+    canvas#drawerCanvas:active {
+      cursor: grabbing;
+    }
+
+    /* Footer hint & micro-status */
+    .footer-bar {
+      width: 100%;
+      max-width: 960px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.75rem;
+      color: var(--muted);
+      z-index: 10;
+    }
+
+    .hint-pill {
+      opacity: 0.92;
+      transition: opacity 0.6s ease;
+    }
+
+    .tilt-meter {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .bubble-ring {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 1px solid rgba(224, 179, 84, 0.45);
+      background: rgba(15, 10, 7, 0.65);
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .bubble-dot {
+      position: absolute;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--brass);
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      box-shadow: 0 0 6px rgba(224, 179, 84, 0.7);
+    }
+
+    /* Level Clear / Secret Toast Overlays */
+    .toast {
+      position: fixed;
+      top: 66px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-16px);
+      background: rgba(28, 18, 11, 0.95);
+      border: 1px solid var(--brass);
+      color: var(--cream);
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      z-index: 40;
+      white-space: nowrap;
+      max-width: calc(100vw - 24px);
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .clear-banner {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(12, 8, 5, 0.56);
+      backdrop-filter: blur(3px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+      z-index: 25;
+      padding: 16px;
+    }
+
+    .clear-banner.show {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .clear-card {
+      background: linear-gradient(180deg, #3c2617, #24150c);
+      border: 2px solid var(--brass);
+      border-radius: 14px;
+      padding: 18px 22px;
+      text-align: center;
+      max-width: 340px;
+      box-shadow: 0 22px 44px rgba(0, 0, 0, 0.7);
+    }
+
+    .clear-card h2 {
+      margin: 0 0 6px;
+      font-size: 1.15rem;
+      color: var(--brass);
+    }
+
+    .clear-card p {
+      margin: 0 0 14px;
+      font-size: 0.84rem;
+      color: var(--cream);
+      line-height: 1.4;
+    }
+
+    .clear-actions {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    /* Secret modal receipt Easter egg */
+    .secret-modal {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(8, 5, 3, 0.7);
+      z-index: 50;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease;
+      padding: 16px;
+    }
+
+    .secret-modal.show {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .receipt-paper {
+      background: #f8f4e6;
+      color: #1f2937;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      width: 100%;
+      max-width: 330px;
+      padding: 20px 18px;
+      border-radius: 4px;
+      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.75);
+      transform: rotate(-1.4deg);
+      border-top: 6px dashed #cbd5e1;
+      border-bottom: 6px dashed #cbd5e1;
+    }
+
+    .receipt-paper h3 {
+      margin: 0 0 6px;
+      font-size: 0.95rem;
+      text-align: center;
+      border-bottom: 1px dashed #64748b;
+      padding-bottom: 6px;
+    }
+
+    .receipt-line {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.76rem;
+      margin: 6px 0;
+    }
+
+    .receipt-total {
+      border-top: 1px dashed #64748b;
+      margin-top: 10px;
+      padding-top: 8px;
+      font-weight: 700;
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+    }
+
+    .panic-row {
+      margin-top: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .mini-panic {
+      background: #dc2626;
+      color: #fff;
+      border: 2px solid #7f1d1d;
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-weight: 800;
+      font-size: 0.75rem;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #7f1d1d;
+    }
+
+    .mini-panic:active {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 #7f1d1d;
+    }
+
+    .close-receipt {
+      background: #1f2937;
+      color: #f8fafc;
+      border: none;
+      border-radius: 6px;
+      padding: 7px 12px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    @media (max-width: 640px) {
+      .app {
+        padding: 8px 8px 10px;
+      }
+      .drawer-shell {
+        padding: 10px;
+      }
+      .drawer-title {
+        font-size: 0.8rem;
+      }
+      button.btn {
+        padding: 5px 8px;
+        font-size: 0.73rem;
+      }
+      .stats-pill {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="hud">
+      <div class="brand-group">
+        <div class="drawer-tag">
+          <span class="brass-dot"></span>
+          <span class="drawer-title" id="levelName">1. Top Left Junk Drawer</span>
+        </div>
+        <div class="stats-pill">
+          <span>Time <strong id="timeStat">0.0s</strong></span>
+          <span>Clinks <strong id="clinkStat">0</strong></span>
+        </div>
+      </div>
+
+      <div class="controls-bar">
+        <button class="btn slam-btn" id="slamBtn" title="Slam drawer to unstick marble (Space)">💥 Slam</button>
+        <button class="btn" id="resetBtn" title="Reset marble (R)">↺ Reset</button>
+        <button class="btn" id="nextBtn" title="Switch drawer">🗂️ Next</button>
+        <button class="btn" id="shuffleBtn" title="Generate a fresh procedural drawer mess">🎲 Shuffle Mess</button>
+        <button class="btn" id="gyroBtn" title="Use device tilt sensor">📱 Gyro</button>
+        <button class="btn" id="soundBtn" title="Toggle Web Audio sound">🔊 Sound</button>
+      </div>
+    </header>
+
+    <main class="stage" id="stage">
+      <div class="drawer-shadow" id="drawerShadow"></div>
+      <div class="drawer-shell" id="drawerShell">
+        <div class="canvas-wrap">
+          <canvas id="drawerCanvas" width="800" height="540"></canvas>
+          <div class="clear-banner" id="clearBanner">
+            <div class="clear-card">
+              <h2 id="clearTitle">Secret Compartment Unlocked!</h2>
+              <p id="clearDesc">The rogue marble dropped neatly into the confidential chute.</p>
+              <div class="clear-actions">
+                <button class="btn" id="replayLevelBtn">↺ Replay</button>
+                <button class="btn" id="advanceLevelBtn">Next Drawer →</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="drawer-handle"></div>
+      </div>
+    </main>
+
+    <footer class="footer-bar">
+      <div class="hint-pill" id="hintPill">
+        Drag drawer, use Arrow Keys / WASD, or Gyro to tilt • Space to Slam • Inspect suspicious notes closely
+      </div>
+      <div class="tilt-meter">
+        <span id="tiltLabel">Level</span>
+        <div class="bubble-ring">
+          <div class="bubble-dot" id="bubbleDot"></div>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <div class="secret-modal" id="secretModal">
+    <div class="receipt-paper">
+      <h3>OFFICE SUPPLY AUDIT #409-B</h3>
+      <div class="receipt-line"><span>47,000x Bent Paperclips</span><span>$1,420.69</span></div>
+      <div class="receipt-line"><span>1x Rogue Steel Marble</span><span>$0.99</span></div>
+      <div class="receipt-line"><span>3x Half-Eaten Peppermints</span><span>$0.00</span></div>
+      <div class="receipt-line"><span>84x Unanswered Slack Pings</span><span>PRICELESS</span></div>
+      <div class="receipt-line"><span>1x Emotional Support Eraser</span><span>$2.50</span></div>
+      <div class="receipt-total"><span>CHARGED TO PETTY CASH</span><span>$1,424.18</span></div>
+      <div class="panic-row">
+        <button class="mini-panic" id="miniPanicBtn">🚨 MINI PANIC</button>
+        <button class="close-receipt" id="closeReceiptBtn">Hide Evidence</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      // Logical playfield dimensions
+      const W = 800;
+      const H = 540;
+      const WALL_PAD = 16;
+
+      // DOM elements
+      const canvas = document.getElementById("drawerCanvas");
+      const ctx = canvas.getContext("2d");
+      const stage = document.getElementById("stage");
+      const drawerShell = document.getElementById("drawerShell");
+      const drawerShadow = document.getElementById("drawerShadow");
+      const levelNameEl = document.getElementById("levelName");
+      const timeStatEl = document.getElementById("timeStat");
+      const clinkStatEl = document.getElementById("clinkStat");
+      const bubbleDot = document.getElementById("bubbleDot");
+      const tiltLabel = document.getElementById("tiltLabel");
+      const hintPill = document.getElementById("hintPill");
+      const toastEl = document.getElementById("toast");
+      const clearBanner = document.getElementById("clearBanner");
+      const clearTitleEl = document.getElementById("clearTitle");
+      const clearDescEl = document.getElementById("clearDesc");
+      const secretModal = document.getElementById("secretModal");
+
+      const slamBtn = document.getElementById("slamBtn");
+      const resetBtn = document.getElementById("resetBtn");
+      const nextBtn = document.getElementById("nextBtn");
+      const shuffleBtn = document.getElementById("shuffleBtn");
+      const gyroBtn = document.getElementById("gyroBtn");
+      const soundBtn = document.getElementById("soundBtn");
+      const replayLevelBtn = document.getElementById("replayLevelBtn");
+      const advanceLevelBtn = document.getElementById("advanceLevelBtn");
+      const miniPanicBtn = document.getElementById("miniPanicBtn");
+      const closeReceiptBtn = document.getElementById("closeReceiptBtn");
+
+      // =========================================================
+      // PROCEDURAL WEB AUDIO ENGINE
+      // =========================================================
+      const AudioEngine = (() => {
+        let actx = null;
+        let muted = false;
+        let masterGain = null;
+        let noiseBuffer = null;
+
+        // Continuous loops
+        let rollGain = null;
+        let rollFilter = null;
+        let slideGain = null;
+        let slideFilter = null;
+        let initialized = false;
+        let lastClinkTime = 0;
+
+        function ensureContext() {
+          if (muted) return null;
+          if (!actx) {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (!Ctx) return null;
+            actx = new Ctx();
+            masterGain = actx.createGain();
+            masterGain.gain.value = 0.72;
+            masterGain.connect(actx.destination);
+
+            // Create 2-second pink/brownish noise buffer
+            const len = actx.sampleRate * 2;
+            noiseBuffer = actx.createBuffer(1, len, actx.sampleRate);
+            const data = noiseBuffer.getChannelData(0);
+            let b0 = 0, b1 = 0, b2 = 0;
+            for (let i = 0; i < len; i++) {
+              const white = Math.random() * 2 - 1;
+              b0 = 0.99765 * b0 + white * 0.099046;
+              b1 = 0.96300 * b1 + white * 0.2965164;
+              b2 = 0.57000 * b2 + white * 1.0526913;
+              data[i] = (b0 + b1 + b2 + white * 0.1848) * 0.16;
+            }
+            setupContinuousLoops();
+          }
+          if (actx.state === "suspended") {
+            actx.resume().catch(() => {});
+          }
+          return actx;
+        }
+
+        function setupContinuousLoops() {
+          if (initialized || !actx || !noiseBuffer) return;
+          initialized = true;
+
+          // 1. Marble rolling resonance over wood/paper
+          const rollSrc = actx.createBufferSource();
+          rollSrc.buffer = noiseBuffer;
+          rollSrc.loop = true;
+
+          rollFilter = actx.createBiquadFilter();
+          rollFilter.type = "bandpass";
+          rollFilter.frequency.value = 220;
+          rollFilter.Q.value = 2.4;
+
+          rollGain = actx.createGain();
+          rollGain.gain.value = 0;
+
+          rollSrc.connect(rollFilter);
+          rollFilter.connect(rollGain);
+          rollGain.connect(masterGain);
+          rollSrc.start();
+
+          // 2. Wooden drawer rail slide rumble
+          const slideSrc = actx.createBufferSource();
+          slideSrc.buffer = noiseBuffer;
+          slideSrc.loop = true;
+
+          slideFilter = actx.createBiquadFilter();
+          slideFilter.type = "lowpass";
+          slideFilter.frequency.value = 180;
+          slideFilter.Q.value = 1.6;
+
+          slideGain = actx.createGain();
+          slideGain.gain.value = 0;
+
+          slideSrc.connect(slideFilter);
+          slideFilter.connect(slideGain);
+          slideGain.connect(masterGain);
+          slideSrc.start();
+        }
+
+        function updateContinuous(speed, tiltRate, onSticky, sunk) {
+          if (!actx || muted || !rollGain || !slideGain) return;
+          const now = actx.currentTime;
+
+          // Rolling sound
+          const normSpeed = sunk ? 0 : Math.min(1, speed / 540);
+          const targetRoll = normSpeed > 0.04 ? Math.pow(normSpeed, 1.15) * (onSticky ? 0.14 : 0.22) : 0;
+          rollGain.gain.setTargetAtTime(targetRoll, now, 0.04);
+          const targetFreq = onSticky ? (550 + normSpeed * 900) : (160 + normSpeed * 380);
+          rollFilter.frequency.setTargetAtTime(targetFreq, now, 0.05);
+
+          // Wooden sliding rail sound
+          const normSlide = Math.min(1, tiltRate / 3.4);
+          const targetSlide = normSlide > 0.08 ? normSlide * 0.28 : 0;
+          slideGain.gain.setTargetAtTime(targetSlide, now, 0.03);
+          slideFilter.frequency.setTargetAtTime(110 + normSlide * 210, now, 0.04);
+        }
+
+        function playCollision(material, impactSpeed) {
+          if (muted) return;
+          const ctxAudio = ensureContext();
+          if (!ctxAudio) return;
+          const now = ctxAudio.currentTime;
+          if (now - lastClinkTime < 0.025 && impactSpeed < 160) return;
+          lastClinkTime = now;
+
+          const vol = Math.min(1, Math.max(0.08, impactSpeed / 460));
+
+          if (material === "paperclip" || material === "tack") {
+            const base = material === "tack" ? 2100 : 1550;
+            [1, 1.62, 2.38].forEach((mult, idx) => {
+              const osc = ctxAudio.createOscillator();
+              const g = ctxAudio.createGain();
+              osc.type = "sine";
+              osc.frequency.setValueAtTime(base * mult * (0.94 + Math.random() * 0.12), now);
+              g.gain.setValueAtTime(vol * (0.16 / (idx + 1)), now);
+              g.gain.exponentialRampToValueAtTime(0.0008, now + 0.14 + idx * 0.04);
+              osc.connect(g);
+              g.connect(masterGain);
+              osc.start(now);
+              osc.stop(now + 0.24);
+            });
+          } else if (material === "rubberband") {
+            const osc = ctxAudio.createOscillator();
+            const lfo = ctxAudio.createOscillator();
+            const lfoGain = ctxAudio.createGain();
+            const g = ctxAudio.createGain();
+
+            osc.type = "triangle";
+            const startFreq = 165 + Math.random() * 55;
+            osc.frequency.setValueAtTime(startFreq, now);
+            osc.frequency.exponentialRampToValueAtTime(startFreq * 1.48, now + 0.08);
+            osc.frequency.exponentialRampToValueAtTime(startFreq * 0.92, now + 0.34);
+
+            lfo.frequency.value = 26;
+            lfoGain.gain.value = 18;
+            lfo.connect(lfoGain);
+            lfoGain.connect(osc.frequency);
+
+            g.gain.setValueAtTime(vol * 0.32, now);
+            g.gain.exponentialRampToValueAtTime(0.001, now + 0.36);
+
+            osc.connect(g);
+            g.connect(masterGain);
+            lfo.start(now);
+            osc.start(now);
+            lfo.stop(now + 0.37);
+            osc.stop(now + 0.37);
+          } else if (material === "eraser") {
+            const osc = ctxAudio.createOscillator();
+            const g = ctxAudio.createGain();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(145, now);
+            osc.frequency.exponentialRampToValueAtTime(58, now + 0.11);
+            g.gain.setValueAtTime(vol * 0.36, now);
+            g.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+            osc.connect(g);
+            g.connect(masterGain);
+            osc.start(now);
+            osc.stop(now + 0.14);
+          } else if (material === "mint") {
+            const osc = ctxAudio.createOscillator();
+            const g = ctxAudio.createGain();
+            osc.type = "triangle";
+            osc.frequency.setValueAtTime(920 + Math.random() * 140, now);
+            osc.frequency.exponentialRampToValueAtTime(380, now + 0.055);
+            g.gain.setValueAtTime(vol * 0.22, now);
+            g.gain.exponentialRampToValueAtTime(0.001, now + 0.065);
+            osc.connect(g);
+            g.connect(masterGain);
+            osc.start(now);
+            osc.stop(now + 0.07);
+          } else {
+            // Warm wooden knock
+            const osc = ctxAudio.createOscillator();
+            const g = ctxAudio.createGain();
+            osc.type = "triangle";
+            const f = 190 + Math.random() * 55;
+            osc.frequency.setValueAtTime(f, now);
+            osc.frequency.exponentialRampToValueAtTime(f * 0.52, now + 0.075);
+            g.gain.setValueAtTime(vol * 0.28, now);
+            g.gain.exponentialRampToValueAtTime(0.001, now + 0.085);
+            osc.connect(g);
+            g.connect(masterGain);
+            osc.start(now);
+            osc.stop(now + 0.09);
+          }
+        }
+
+        function playSlam() {
+          if (muted) return;
+          const ctxAudio = ensureContext();
+          if (!ctxAudio) return;
+          const now = ctxAudio.currentTime;
+
+          // Heavy wood thump
+          const osc = ctxAudio.createOscillator();
+          const g = ctxAudio.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(115, now);
+          osc.frequency.exponentialRampToValueAtTime(36, now + 0.18);
+          g.gain.setValueAtTime(0.55, now);
+          g.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+          osc.connect(g);
+          g.connect(masterGain);
+          osc.start(now);
+          osc.stop(now + 0.23);
+
+          // Noise burst
+          if (noiseBuffer) {
+            const src = ctxAudio.createBufferSource();
+            src.buffer = noiseBuffer;
+            const filt = ctxAudio.createBiquadFilter();
+            filt.type = "bandpass";
+            filt.frequency.value = 340;
+            const ng = ctxAudio.createGain();
+            ng.gain.setValueAtTime(0.42, now);
+            ng.gain.exponentialRampToValueAtTime(0.001, now + 0.19);
+            src.connect(filt);
+            filt.connect(ng);
+            ng.connect(masterGain);
+            src.start(now);
+            src.stop(now + 0.21);
+          }
+
+          // Scattered paperclip rattle
+          for (let i = 0; i < 4; i++) {
+            setTimeout(() => playCollision("paperclip", 140 + Math.random() * 140), 25 + i * 32);
+          }
+        }
+
+        function playUnlock() {
+          if (muted) return;
+          const ctxAudio = ensureContext();
+          if (!ctxAudio) return;
+          const now = ctxAudio.currentTime;
+
+          // Latch click + warm major9 chord
+          const notes = [523.25, 659.25, 783.99, 987.77, 1174.66];
+          notes.forEach((freq, i) => {
+            const osc = ctxAudio.createOscillator();
+            const g = ctxAudio.createGain();
+            osc.type = i === 0 ? "triangle" : "sine";
+            const t = now + i * 0.065;
+            osc.frequency.setValueAtTime(freq, t);
+            g.gain.setValueAtTime(0.001, t);
+            g.gain.linearRampToValueAtTime(0.18, t + 0.015);
+            g.gain.exponentialRampToValueAtTime(0.0008, t + 0.55);
+            osc.connect(g);
+            g.connect(masterGain);
+            osc.start(t);
+            osc.stop(t + 0.58);
+          });
+        }
+
+        function playSecret() {
+          if (muted) return;
+          const ctxAudio = ensureContext();
+          if (!ctxAudio) return;
+          const now = ctxAudio.currentTime;
+          [440, 554.37, 659.25, 880, 1108.73].forEach((freq, i) => {
+            const osc = ctxAudio.createOscillator();
+            const g = ctxAudio.createGain();
+            osc.type = "square";
+            const t = now + i * 0.045;
+            osc.frequency.setValueAtTime(freq, t);
+            g.gain.setValueAtTime(0.07, t);
+            g.gain.exponentialRampToValueAtTime(0.0008, t + 0.16);
+            osc.connect(g);
+            g.connect(masterGain);
+            osc.start(t);
+            osc.stop(t + 0.18);
+          });
+        }
+
+        function playPanicBuzzer() {
+          if (muted) return;
+          const ctxAudio = ensureContext();
+          if (!ctxAudio) return;
+          const now = ctxAudio.currentTime;
+          const osc = ctxAudio.createOscillator();
+          const g = ctxAudio.createGain();
+          osc.type = "sawtooth";
+          osc.frequency.setValueAtTime(620, now);
+          osc.frequency.linearRampToValueAtTime(310, now + 0.25);
+          g.gain.setValueAtTime(0.15, now);
+          g.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+          osc.connect(g);
+          g.connect(masterGain);
+          osc.start(now);
+          osc.stop(now + 0.3);
+        }
+
+        function toggleMute() {
+          muted = !muted;
+          if (masterGain && actx) {
+            masterGain.gain.setTargetAtTime(muted ? 0 : 0.72, actx.currentTime, 0.02);
+          }
+          if (!muted) ensureContext();
+          return muted;
+        }
+
+        return {
+          ensureContext,
+          updateContinuous,
+          playCollision,
+          playSlam,
+          playUnlock,
+          playSecret,
+          playPanicBuzzer,
+          toggleMute
+        };
+      })();
+
+      // =========================================================
+      // LEVEL DEFINITIONS (5 Hand-Crafted Messy Office Drawers)
+      // =========================================================
+      const LEVELS = [
+        {
+          name: "1. Top Left Junk Drawer",
+          spawn: { x: 85, y: 455 },
+          goal: { x: 715, y: 85, r: 24 },
+          walls: [
+            { x1: 210, y1: 120, x2: 210, y2: 430, r: 10, kind: "pencil" },
+            { x1: 410, y1: 18,  x2: 410, y2: 330, r: 11, kind: "divider" },
+            { x1: 410, y1: 330, x2: 560, y2: 330, r: 10, kind: "clipwire" },
+            { x1: 600, y1: 205, x2: 780, y2: 205, r: 10, kind: "divider" },
+            { x1: 225, y1: 425, x2: 535, y2: 425, r: 9, kind: "clipwire" }
+          ],
+          bands: [
+            { x1: 235, y1: 110, x2: 385, y2: 110, boost: 1.38, color: "#d97706" },
+            { x1: 580, y1: 450, x2: 745, y2: 310, boost: 1.42, color: "#dc2626" }
+          ],
+          notes: [
+            { x: 110, y: 170, w: 108, h: 102, rot: -0.09, color: "#fef08a", text: "WIFI:\npassword123" },
+            { x: 475, y: 125, w: 112, h: 104, rot: 0.08, color: "#fbcfe8", text: "MISSING\nSTAPLER\n(suspect: Greg)" },
+            { x: 665, y: 415, w: 108, h: 100, rot: -0.06, color: "#bae6fd", text: "CONFIDENTIAL\nDO NOT PEEK", secret: true }
+          ],
+          items: [
+            { x: 315, y: 265, r: 24, kind: "mint", dynamic: false },
+            { x: 520, y: 245, r: 22, kind: "eraser", dynamic: false },
+            { x: 145, y: 340, r: 8, kind: "tack", dynamic: false },
+            { x: 630, y: 110, r: 8, kind: "tack", dynamic: false },
+            { x: 320, y: 375, r: 13, kind: "battery", dynamic: true }
+          ],
+          looseClips: [
+            { x: 155, y: 270, a: 0.4 },
+            { x: 300, y: 185, a: -0.7 },
+            { x: 495, y: 380, a: 1.1 },
+            { x: 660, y: 270, a: 0.2 }
+          ]
+        },
+        {
+          name: "2. HR's Confidential Drawer",
+          spawn: { x: 85, y: 90 },
+          goal: { x: 710, y: 455, r: 24 },
+          walls: [
+            { x1: 185, y1: 18,  x2: 185, y2: 365, r: 11, kind: "divider" },
+            { x1: 185, y1: 365, x2: 350, y2: 365, r: 10, kind: "pencil" },
+            { x1: 365, y1: 165, x2: 365, y2: 522, r: 11, kind: "divider" },
+            { x1: 545, y1: 18,  x2: 545, y2: 375, r: 10, kind: "clipwire" },
+            { x1: 545, y1: 235, x2: 700, y2: 235, r: 10, kind: "pencil" }
+          ],
+          bands: [
+            { x1: 42,  y1: 470, x2: 168, y2: 405, boost: 1.45, color: "#e11d48" },
+            { x1: 390, y1: 145, x2: 525, y2: 90,  boost: 1.4,  color: "#d97706" },
+            { x1: 585, y1: 375, x2: 745, y2: 325, boost: 1.35, color: "#2563eb" }
+          ],
+          notes: [
+            { x: 255, y: 115, w: 110, h: 102, rot: 0.07, color: "#fbcfe8", text: "CALL LEGAL?\nRe: microwave\nfish incident" },
+            { x: 445, y: 315, w: 110, h: 102, rot: -0.08, color: "#fef08a", text: "WHO TOOK\nMY YOGURT" },
+            { x: 640, y: 95,  w: 106, h: 100, rot: 0.1,  color: "#bbf7d0", text: "CONFIDENTIAL\nDO NOT PEEK", secret: true }
+          ],
+          items: [
+            { x: 280, y: 245, r: 24, kind: "eraser", dynamic: false },
+            { x: 270, y: 455, r: 24, kind: "mint", dynamic: false },
+            { x: 465, y: 440, r: 22, kind: "eraser", dynamic: false },
+            { x: 650, y: 180, r: 22, kind: "mint", dynamic: false },
+            { x: 460, y: 200, r: 14, kind: "battery", dynamic: true },
+            { x: 110, y: 295, r: 8, kind: "tack", dynamic: false }
+          ],
+          looseClips: [
+            { x: 115, y: 210, a: 0.2 },
+            { x: 290, y: 320, a: 1.4 },
+            { x: 440, y: 245, a: -0.3 },
+            { x: 625, y: 445, a: 0.9 },
+            { x: 700, y: 310, a: -1.1 }
+          ]
+        },
+        {
+          name: "3. 1999 IT Cable & Battery Drawer",
+          spawn: { x: 400, y: 270 },
+          goal: { x: 85, y: 85, r: 24 },
+          walls: [
+            { x1: 275, y1: 165, x2: 525, y2: 165, r: 10, kind: "clipwire" },
+            { x1: 525, y1: 165, x2: 525, y2: 385, r: 10, kind: "clipwire" },
+            { x1: 275, y1: 385, x2: 525, y2: 385, r: 10, kind: "divider" },
+            { x1: 170, y1: 165, x2: 170, y2: 435, r: 11, kind: "pencil" },
+            { x1: 18,  y1: 245, x2: 115, y2: 245, r: 10, kind: "divider" },
+            { x1: 635, y1: 95,  x2: 635, y2: 445, r: 10, kind: "clipwire" }
+          ],
+          bands: [
+            { x1: 195, y1: 120, x2: 275, y2: 55,  boost: 1.48, color: "#059669" },
+            { x1: 545, y1: 455, x2: 730, y2: 455, boost: 1.4,  color: "#d97706" },
+            { x1: 190, y1: 475, x2: 375, y2: 475, boost: 1.35, color: "#dc2626" }
+          ],
+          notes: [
+            { x: 95,  y: 365, w: 104, h: 98, rot: -0.1, color: "#bae6fd", text: "DO NOT\nREBOOT\nSERVER #4" },
+            { x: 695, y: 145, w: 106, h: 98, rot: 0.08, color: "#fef08a", text: "CONFIDENTIAL\nDO NOT PEEK", secret: true },
+            { x: 400, y: 80,  w: 110, h: 95, rot: 0.03, color: "#fbcfe8", text: "Y2K PATCH\n(STILL PENDING)" }
+          ],
+          items: [
+            { x: 240, y: 270, r: 14, kind: "battery", dynamic: true },
+            { x: 350, y: 215, r: 14, kind: "battery", dynamic: true },
+            { x: 455, y: 315, r: 14, kind: "battery", dynamic: true },
+            { x: 580, y: 270, r: 23, kind: "eraser", dynamic: false },
+            { x: 715, y: 325, r: 25, kind: "mint", dynamic: false },
+            { x: 90,  y: 175, r: 8, kind: "tack", dynamic: false },
+            { x: 585, y: 125, r: 8, kind: "tack", dynamic: false }
+          ],
+          looseClips: [
+            { x: 315, y: 315, a: 0.5 },
+            { x: 485, y: 215, a: -0.9 },
+            { x: 585, y: 375, a: 0.3 },
+            { x: 240, y: 425, a: 1.2 },
+            { x: 110, y: 465, a: -0.2 }
+          ]
+        },
+        {
+          name: "4. CEO's Mint & Petty Cash Vault",
+          spawn: { x: 80, y: 270 },
+          goal: { x: 715, y: 270, r: 24 },
+          walls: [
+            { x1: 225, y1: 110, x2: 225, y2: 215, r: 10, kind: "divider" },
+            { x1: 225, y1: 325, x2: 225, y2: 430, r: 10, kind: "divider" },
+            { x1: 400, y1: 18,  x2: 400, y2: 185, r: 10, kind: "pencil" },
+            { x1: 400, y1: 355, x2: 400, y2: 522, r: 10, kind: "pencil" },
+            { x1: 585, y1: 125, x2: 585, y2: 415, r: 10, kind: "clipwire" }
+          ],
+          bands: [
+            { x1: 250, y1: 95,  x2: 375, y2: 95,  boost: 1.44, color: "#d97706" },
+            { x1: 250, y1: 445, x2: 375, y2: 445, boost: 1.44, color: "#d97706" },
+            { x1: 435, y1: 270, x2: 550, y2: 185, boost: 1.45, color: "#dc2626" },
+            { x1: 435, y1: 270, x2: 550, y2: 355, boost: 1.45, color: "#dc2626" }
+          ],
+          notes: [
+            { x: 135, y: 110, w: 108, h: 98, rot: -0.07, color: "#fef08a", text: "NOT A BRIBE\n(petty cash)" },
+            { x: 315, y: 270, w: 104, h: 96, rot: 0.05, color: "#fbcfe8", text: "SYNERGY\nBUZZWORD\nQUOTA: 14" },
+            { x: 675, y: 105, w: 106, h: 98, rot: 0.09, color: "#bbf7d0", text: "CONFIDENTIAL\nDO NOT PEEK", secret: true }
+          ],
+          items: [
+            { x: 400, y: 270, r: 24, kind: "mint", dynamic: false },
+            { x: 495, y: 110, r: 23, kind: "mint", dynamic: false },
+            { x: 495, y: 430, r: 23, kind: "mint", dynamic: false },
+            { x: 660, y: 420, r: 24, kind: "eraser", dynamic: false },
+            { x: 145, y: 410, r: 14, kind: "battery", dynamic: true },
+            { x: 635, y: 215, r: 8, kind: "tack", dynamic: false },
+            { x: 635, y: 325, r: 8, kind: "tack", dynamic: false }
+          ],
+          looseClips: [
+            { x: 170, y: 220, a: 0.8 },
+            { x: 305, y: 175, a: -0.4 },
+            { x: 305, y: 370, a: 0.4 },
+            { x: 525, y: 270, a: 1.5 },
+            { x: 700, y: 185, a: -0.6 }
+          ]
+        },
+        {
+          name: "5. The Forbidden Breakroom Drawer",
+          spawn: { x: 75, y: 465 },
+          goal: { x: 720, y: 465, r: 24 },
+          walls: [
+            { x1: 165, y1: 165, x2: 165, y2: 522, r: 11, kind: "divider" },
+            { x1: 165, y1: 165, x2: 335, y2: 165, r: 10, kind: "clipwire" },
+            { x1: 335, y1: 18,  x2: 335, y2: 375, r: 11, kind: "divider" },
+            { x1: 485, y1: 145, x2: 485, y2: 522, r: 10, kind: "pencil" },
+            { x1: 485, y1: 145, x2: 645, y2: 145, r: 10, kind: "clipwire" },
+            { x1: 635, y1: 275, x2: 782, y2: 275, r: 11, kind: "divider" }
+          ],
+          bands: [
+            { x1: 40,  y1: 110, x2: 145, y2: 50,  boost: 1.5, color: "#dc2626" },
+            { x1: 355, y1: 465, x2: 465, y2: 400, boost: 1.45, color: "#059669" },
+            { x1: 645, y1: 55,  x2: 760, y2: 135, boost: 1.48, color: "#2563eb" }
+          ],
+          notes: [
+            { x: 95,  y: 255, w: 104, h: 98, rot: 0.06, color: "#fef08a", text: "SUSPICIOUS\nCRUMB\n(DO NOT EAT)" },
+            { x: 250, y: 295, w: 106, h: 98, rot: -0.07, color: "#fbcfe8", text: "EXPENSE\nTHIS?" },
+            { x: 560, y: 360, w: 106, h: 98, rot: 0.08, color: "#bae6fd", text: "CONFIDENTIAL\nDO NOT PEEK", secret: true }
+          ],
+          items: [
+            { x: 245, y: 90,  r: 23, kind: "eraser", dynamic: false },
+            { x: 410, y: 240, r: 24, kind: "mint", dynamic: false },
+            { x: 565, y: 225, r: 22, kind: "eraser", dynamic: false },
+            { x: 705, y: 205, r: 22, kind: "mint", dynamic: false },
+            { x: 640, y: 375, r: 14, kind: "battery", dynamic: true },
+            { x: 255, y: 455, r: 8, kind: "tack", dynamic: false },
+            { x: 415, y: 80,  r: 8, kind: "tack", dynamic: false }
+          ],
+          looseClips: [
+            { x: 95,  y: 365, a: 0.4 },
+            { x: 255, y: 215, a: -0.8 },
+            { x: 410, y: 335, a: 1.1 },
+            { x: 570, y: 455, a: 0.1 },
+            { x: 715, y: 350, a: -0.5 }
+          ]
+        }
+      ];
+
+      // =========================================================
+      // PROCEDURAL MESSY DRAWER GENERATOR ("Shuffle Mess")
+      // =========================================================
+      const SCRIBBLES = [
+        "DO NOT OPEN",
+        "WIFI:\npassword123",
+        "CALL LEGAL?",
+        "MISSING\nSTAPLER",
+        "SUSPICIOUS\nCRUMB",
+        "FREE PENS\n(BROKEN)",
+        "DO NOT\nPERCEIVE ME",
+        "LUNCH THIEF\nAT LARGE"
+      ];
+
+      function generateProceduralLevel(seedIndex) {
+        const corners = [
+          { sx: 80, sy: 460, gx: 720, gy: 80 },
+          { sx: 80, sy: 80,  gx: 720, gy: 460 },
+          { sx: 720, sy: 80, gx: 80,  gy: 460 },
+          { sx: 720, sy: 460, gx: 80, gy: 80 }
+        ];
+        const c = corners[Math.floor(Math.random() * corners.length)];
+        const spawn = { x: c.sx, y: c.sy };
+        const goal = { x: c.gx, y: c.gy, r: 24 };
+
+        const walls = [];
+        const bands = [];
+        const notes = [];
+        const items = [];
+        const looseClips = [];
+
+        // Alternating baffle walls with wide gaps so path is always navigable
+        const cols = [215, 395, 575];
+        const kinds = ["divider", "pencil", "clipwire"];
+        cols.forEach((x, idx) => {
+          const fromTop = idx % 2 === 0;
+          const gap = 125 + Math.random() * 45;
+          if (fromTop) {
+            walls.push({ x1: x, y1: 18, x2: x, y2: H - gap - 18, r: 10.5, kind: kinds[idx % 3] });
+          } else {
+            walls.push({ x1: x, y1: gap + 18, x2: x, y2: H - 18, r: 10.5, kind: kinds[idx % 3] });
+          }
+          // Small cross spur
+          if (Math.random() > 0.35) {
+            const sy = fromTop ? 200 + Math.random() * 140 : 180 + Math.random() * 150;
+            const dir = Math.random() > 0.5 ? 1 : -1;
+            walls.push({ x1: x, y1: sy, x2: x + dir * (65 + Math.random() * 45), y2: sy, r: 9.5, kind: "clipwire" });
+          }
+        });
+
+        // Add 2-3 rubber bands away from spawn/goal
+        const bandColors = ["#d97706", "#dc2626", "#2563eb", "#059669"];
+        for (let i = 0; i < 3; i++) {
+          const bx = 130 + i * 210 + Math.random() * 70;
+          const by = 90 + Math.random() * 360;
+          const ang = (Math.random() - 0.5) * 1.4;
+          const len = 55 + Math.random() * 35;
+          const x1 = bx - Math.cos(ang) * len;
+          const y1 = by - Math.sin(ang) * len;
+          const x2 = bx + Math.cos(ang) * len;
+          const y2 = by + Math.sin(ang) * len;
+          if (dist(bx, by, spawn.x, spawn.y) > 95 && dist(bx, by, goal.x, goal.y) > 95) {
+            bands.push({ x1, y1, x2, y2, boost: 1.42, color: bandColors[i % bandColors.length] });
+          }
+        }
+
+        // Sticky notes (always include 1 secret note)
+        const noteColors = ["#fef08a", "#fbcfe8", "#bae6fd"];
+        for (let i = 0; i < 3; i++) {
+          const isSecret = i === 2;
+          const nx = 120 + i * 240 + (Math.random() - 0.5) * 80;
+          const ny = 100 + Math.random() * 340;
+          notes.push({
+            x: Math.max(85, Math.min(W - 85, nx)),
+            y: Math.max(85, Math.min(H - 85, ny)),
+            w: 106,
+            h: 98,
+            rot: (Math.random() - 0.5) * 0.22,
+            color: noteColors[i % noteColors.length],
+            text: isSecret ? "CONFIDENTIAL\nDO NOT PEEK" : SCRIBBLES[Math.floor(Math.random() * SCRIBBLES.length)],
+            secret: isSecret
+          });
+        }
+
+        // Mints, erasers, batteries, thumbtacks
+        const itemKinds = ["mint", "eraser", "battery", "mint", "tack", "tack"];
+        itemKinds.forEach((kind) => {
+          for (let tries = 0; tries < 20; tries++) {
+            const ix = 75 + Math.random() * (W - 150);
+            const iy = 75 + Math.random() * (H - 150);
+            const r = kind === "tack" ? 8 : kind === "battery" ? 14 : 23;
+            if (dist(ix, iy, spawn.x, spawn.y) < 75 || dist(ix, iy, goal.x, goal.y) < 75) continue;
+            let clear = true;
+            for (const w of walls) {
+              if (pointSegDist(ix, iy, w.x1, w.y1, w.x2, w.y2) < w.r + r + 18) {
+                clear = false;
+                break;
+              }
+            }
+            if (clear) {
+              items.push({ x: ix, y: iy, r, kind, dynamic: kind === "battery" });
+              break;
+            }
+          }
+        });
+
+        for (let i = 0; i < 5; i++) {
+          looseClips.push({
+            x: 90 + Math.random() * (W - 180),
+            y: 90 + Math.random() * (H - 180),
+            a: Math.random() * Math.PI * 2
+          });
+        }
+
+        return {
+          name: `Shuffled Mess #${seedIndex}`,
+          spawn,
+          goal,
+          walls,
+          bands,
+          notes,
+          items,
+          looseClips
+        };
+      }
+
+      // =========================================================
+      // GAME STATE & PHYSICS HELPERS
+      // =========================================================
+      let currentLevelIndex = 0;
+      let shuffleCounter = 1;
+      let activeLevel = null;
+
+      // Tilt & input state
+      let tiltX = 0;
+      let tiltY = 0;
+      let targetTiltX = 0;
+      let targetTiltY = 0;
+      let prevTiltX = 0;
+      let prevTiltY = 0;
+
+      const keys = new Set();
+      let dragging = false;
+      let dragStartX = 0;
+      let dragStartY = 0;
+      let dragTiltX = 0;
+      let dragTiltY = 0;
+      let dragMoved = false;
+
+      let gyroEnabled = false;
+      let gyroTiltX = 0;
+      let gyroTiltY = 0;
+
+      // Marble state
+      const marble = {
+        x: 80,
+        y: 460,
+        vx: 0,
+        vy: 0,
+        r: 14,
+        spinX: 0,
+        spinY: 0,
+        sunk: false,
+        sinkProgress: 0
+      };
+
+      // Dynamic objects in level
+      let dynItems = [];
+      let dynClips = [];
+      let bandAnims = [];
+      let noteStates = [];
+      let particles = [];
+      let dustMotes = [];
+      let roach = null;
+
+      // Metrics & UI
+      let elapsed = 0;
+      let clinks = 0;
+      let levelCleared = false;
+      let slamTimer = 0;
+      let slamOffset = { x: 0, y: 0 };
+      let hasInteracted = false;
+      let secretTapCount = 0;
+      let secretUnlocked = false;
+      let toastTimer = null;
+
+      function dist(ax, ay, bx, by) {
+        return Math.hypot(bx - ax, by - ay);
+      }
+
+      function clamp(v, lo, hi) {
+        return v < lo ? lo : v > hi ? hi : v;
+      }
+
+      function pointSegDist(px, py, x1, y1, x2, y2) {
+        const dx = x2 - x1;
+        const dy = y2 - y1;
+        const lenSq = dx * dx + dy * dy;
+        if (lenSq === 0) return Math.hypot(px - x1, py - y1);
+        const t = clamp(((px - x1) * dx + (py - y1) * dy) / lenSq, 0, 1);
+        return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
+      }
+
+      function closestPointOnSeg(px, py, x1, y1, x2, y2) {
+        const dx = x2 - x1;
+        const dy = y2 - y1;
+        const lenSq = dx * dx + dy * dy;
+        if (lenSq === 0) return { x: x1, y: y1, t: 0 };
+        const t = clamp(((px - x1) * dx + (py - y1) * dy) / lenSq, 0, 1);
+        return { x: x1 + t * dx, y: y1 + t * dy, t };
+      }
+
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2600);
+      }
+
+      function spawnParticles(x, y, color, count = 8, speed = 130) {
+        for (let i = 0; i < count; i++) {
+          const a = Math.random() * Math.PI * 2;
+          const s = (0.35 + Math.random() * 0.65) * speed;
+          particles.push({
+            x,
+            y,
+            vx: Math.cos(a) * s,
+            vy: Math.sin(a) * s,
+            life: 0.35 + Math.random() * 0.35,
+            maxLife: 0.7,
+            r: 1.8 + Math.random() * 2.5,
+            color
+          });
+        }
+      }
+
+      // =========================================================
+      // LOAD / RESET LEVEL
+      // =========================================================
+      function loadLevel(lvl) {
+        activeLevel = lvl;
+        levelNameEl.textContent = lvl.name;
+        clearBanner.classList.remove("show");
+        levelCleared = false;
+        elapsed = 0;
+        clinks = 0;
+        clinkStatEl.textContent = "0";
+        timeStatEl.textContent = "0.0s";
+
+        marble.x = lvl.spawn.x;
+        marble.y = lvl.spawn.y;
+        marble.vx = 0;
+        marble.vy = 0;
+        marble.sunk = false;
+        marble.sinkProgress = 0;
+
+        dynItems = lvl.items.map(it => ({ ...it, vx: 0, vy: 0, angle: Math.random() * Math.PI }));
+        dynClips = lvl.looseClips.map(c => ({ x: c.x, y: c.y, vx: 0, vy: 0, a: c.a, va: 0, r: 12 }));
+        bandAnims = lvl.bands.map(b => ({ ...b, vib: 0, vibPhase: 0, pullX: 0, pullY: 0 }));
+        noteStates = lvl.notes.map(n => ({ ...n, curl: 0, taps: 0, peeled: false }));
+        particles = [];
+        roach = null;
+        secretTapCount = 0;
+
+        // Ambient dust motes / pencil shavings
+        dustMotes = [];
+        for (let i = 0; i < 24; i++) {
+          dustMotes.push({
+            x: WALL_PAD + Math.random() * (W - WALL_PAD * 2),
+            y: WALL_PAD + Math.random() * (H - WALL_PAD * 2),
+            r: 1 + Math.random() * 1.6,
+            a: 0.12 + Math.random() * 0.22
+          });
+        }
+      }
+
+      function resetMarble() {
+        if (!activeLevel) return;
+        loadLevel(activeLevel);
+        AudioEngine.playCollision("wood", 180);
+      }
+
+      function slamDrawer() {
+        AudioEngine.ensureContext();
+        AudioEngine.playSlam();
+        slamTimer = 0.28;
+        if (!marble.sunk) {
+          marble.vx += (Math.random() - 0.5) * 420;
+          marble.vy -= 210 + Math.random() * 160;
+        }
+        dynClips.forEach(c => {
+          c.vx += (Math.random() - 0.5) * 280;
+          c.vy += (Math.random() - 0.5) * 280;
+          c.va += (Math.random() - 0.5) * 14;
+        });
+        dynItems.forEach(it => {
+          if (it.dynamic) {
+            it.vx += (Math.random() - 0.5) * 220;
+            it.vy += (Math.random() - 0.5) * 220;
+          }
+        });
+        spawnParticles(marble.x, marble.y, "#fde68a", 6, 90);
+      }
+
+      // =========================================================
+      // EASTER EGG: SECRET STICKY NOTE / ROACH & RECEIPT
+      // =========================================================
+      function triggerSecretEasterEgg(note) {
+        note.peeled = true;
+        AudioEngine.playSecret();
+        roach = {
+          x: note.x,
+          y: note.y,
+          vx: (Math.random() > 0.5 ? 1 : -1) * 185,
+          vy: -140,
+          life: 4.5,
+          legPhase: 0
+        };
+        if (!secretUnlocked) {
+          secretUnlocked = true;
+          showToast("🪳 Secret Audit Found! Tap the receipt or hit Mini Panic.");
+        } else {
+          showToast("🪳 Another desk roach scurried out!");
+        }
+        setTimeout(() => {
+          secretModal.classList.add("show");
+        }, 420);
+      }
+
+      function checkCanvasTap(cx, cy) {
+        for (const note of noteStates) {
+          const dx = cx - note.x;
+          const dy = cy - note.y;
+          const cos = Math.cos(-note.rot);
+          const sin = Math.sin(-note.rot);
+          const lx = dx * cos - dy * sin;
+          const ly = dx * sin + dy * cos;
+          if (Math.abs(lx) <= note.w / 2 && Math.abs(ly) <= note.h / 2) {
+            note.curl = 1;
+            AudioEngine.playCollision("mint", 90);
+            if (note.secret) {
+              note.taps += 1;
+              if (note.taps === 1) showToast("🕵️ Hmm... there's something taped under this sticky note...");
+              else if (note.taps === 2) showToast("🕵️ One more tap to peel back the confidential note!");
+              else if (note.taps >= 3) {
+                note.taps = 0;
+                triggerSecretEasterEgg(note);
+              }
+            } else {
+              const quips = [
+                "📝 Just an old sticky note.",
+                "📝 Smells faintly like stale coffee.",
+                "📝 Definitely not tax fraud."
+              ];
+              showToast(quips[Math.floor(Math.random() * quips.length)]);
+            }
+            return true;
+          }
+        }
+        return false;
+      }
+
+      // =========================================================
+      // INPUT HANDLING (Pointer Drag + Keyboard + Gyro)
+      // =========================================================
+      function clientToCanvas(clientX, clientY) {
+        const rect = canvas.getBoundingClientRect();
+        return {
+          x: ((clientX - rect.left) / rect.width) * W,
+          y: ((clientY - rect.top) / rect.height) * H
+        };
+      }
+
+      function markInteracted() {
+        if (!hasInteracted) {
+          hasInteracted = true;
+          setTimeout(() => {
+            hintPill.style.opacity = "0.5";
+          }, 3500);
+        }
+      }
+
+      canvas.addEventListener("pointerdown", (e) => {
+        AudioEngine.ensureContext();
+        markInteracted();
+        dragging = true;
+        dragMoved = false;
+        dragStartX = e.clientX;
+        dragStartY = e.clientY;
+        dragTiltX = 0;
+        dragTiltY = 0;
+        canvas.setPointerCapture(e.pointerId);
+      });
+
+      canvas.addEventListener("pointermove", (e) => {
+        if (!dragging) return;
+        const dx = e.clientX - dragStartX;
+        const dy = e.clientY - dragStartY;
+        if (Math.hypot(dx, dy) > 6) dragMoved = true;
+        const maxDrag = 115;
+        dragTiltX = clamp(dx / maxDrag, -1, 1);
+        dragTiltY = clamp(dy / maxDrag, -1, 1);
+      });
+
+      function endDrag(e) {
+        if (!dragging) return;
+        if (!dragMoved && e && typeof e.clientX === "number") {
+          const pt = clientToCanvas(e.clientX, e.clientY);
+          checkCanvasTap(pt.x, pt.y);
+        }
+        dragging = false;
+        dragTiltX = 0;
+        dragTiltY = 0;
+      }
+
+      canvas.addEventListener("pointerup", endDrag);
+      canvas.addEventListener("pointercancel", endDrag);
+
+      window.addEventListener("keydown", (e) => {
+        const k = e.key.toLowerCase();
+        if (["arrowup", "arrowdown", "arrowleft", "arrowright", "w", "a", "s", "d", " "].includes(k)) {
+          AudioEngine.ensureContext();
+          markInteracted();
+        }
+        if (k === " ") {
+          e.preventDefault();
+          slamDrawer();
+          return;
+        }
+        if (k === "r") {
+          resetMarble();
+          return;
+        }
+        keys.add(k);
+      });
+
+      window.addEventListener("keyup", (e) => {
+        keys.delete(e.key.toLowerCase());
+      });
+
+      // Gyroscope handling
+      function onDeviceOrientation(e) {
+        if (!gyroEnabled || e.gamma == null || e.beta == null) return;
+        gyroTiltX = clamp(e.gamma / 28, -1, 1);
+        gyroTiltY = clamp((e.beta - 35) / 28, -1, 1);
+      }
+
+      gyroBtn.addEventListener("click", async () => {
+        AudioEngine.ensureContext();
+        if (gyroEnabled) {
+          gyroEnabled = false;
+          gyroTiltX = 0;
+          gyroTiltY = 0;
+          gyroBtn.classList.remove("active");
+          window.removeEventListener("deviceorientation", onDeviceOrientation);
+          showToast("📱 Gyro tilt disabled");
+          return;
+        }
+        if (typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function") {
+          try {
+            const res = await DeviceOrientationEvent.requestPermission();
+            if (res !== "granted") {
+              showToast("📱 Gyro permission denied — drag or use keys");
+              return;
+            }
+          } catch {
+            showToast("📱 Gyro unavailable — drag or use keys");
+            return;
+          }
+        }
+        if ("DeviceOrientationEvent" in window) {
+          gyroEnabled = true;
+          gyroBtn.classList.add("active");
+          window.addEventListener("deviceorientation", onDeviceOrientation);
+          showToast("📱 Gyro tilt active! Tilt your device gently.");
+        } else {
+          showToast("📱 No gyroscope detected on this device");
+        }
+      });
+
+      // HUD buttons
+      slamBtn.addEventListener("click", slamDrawer);
+      resetBtn.addEventListener("click", () => {
+        AudioEngine.ensureContext();
+        resetMarble();
+      });
+      nextBtn.addEventListener("click", () => {
+        AudioEngine.ensureContext();
+        currentLevelIndex = (currentLevelIndex + 1) % LEVELS.length;
+        loadLevel(LEVELS[currentLevelIndex]);
+        AudioEngine.playCollision("wood", 220);
+      });
+      shuffleBtn.addEventListener("click", () => {
+        AudioEngine.ensureContext();
+        loadLevel(generateProceduralLevel(shuffleCounter++));
+        AudioEngine.playSlam();
+        showToast("🎲 Freshly cluttered drawer generated!");
+      });
+      soundBtn.addEventListener("click", () => {
+        const isMuted = AudioEngine.toggleMute();
+        soundBtn.textContent = isMuted ? "🔇 Muted" : "🔊 Sound";
+      });
+      replayLevelBtn.addEventListener("click", () => {
+        AudioEngine.ensureContext();
+        resetMarble();
+      });
+      advanceLevelBtn.addEventListener("click", () => {
+        AudioEngine.ensureContext();
+        currentLevelIndex = (currentLevelIndex + 1) % LEVELS.length;
+        loadLevel(LEVELS[currentLevelIndex]);
+      });
+      miniPanicBtn.addEventListener("click", () => {
+        AudioEngine.playPanicBuzzer();
+        showToast("🚨 MINI PANIC LOGGED WITH FACILITIES");
+      });
+      closeReceiptBtn.addEventListener("click", () => {
+        secretModal.classList.remove("show");
+      });
+      secretModal.addEventListener("click", (e) => {
+        if (e.target === secretModal) secretModal.classList.remove("show");
+      });
+
+      // =========================================================
+      // RESPONSIVE SIZING
+      // =========================================================
+      function resizeStage() {
+        const sw = stage.clientWidth - 36;
+        const sh = stage.clientHeight - 36;
+        const aspect = W / H;
+        let cw = sw;
+        let ch = cw / aspect;
+        if (ch > sh) {
+          ch = sh;
+          cw = ch * aspect;
+        }
+        cw = Math.max(260, Math.floor(cw));
+        ch = Math.max(176, Math.floor(ch));
+        canvas.style.width = `${cw}px`;
+        canvas.style.height = `${ch}px`;
+
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.round(W * dpr);
+        canvas.height = Math.round(H * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      window.addEventListener("resize", resizeStage);
+
+      // =========================================================
+      // PHYSICS STEP (Sub-stepped 60fps deterministic)
+      // =========================================================
+      function registerClink(mat, speed, x, y) {
+        if (speed < 48) return;
+        clinks += 1;
+        clinkStatEl.textContent = String(clinks);
+        AudioEngine.playCollision(mat, speed);
+        const col =
+          mat === "paperclip" || mat === "tack" ? "#e2e8f0" :
+          mat === "rubberband" ? "#fbbf24" :
+          mat === "eraser" ? "#f9a8d4" :
+          mat === "mint" ? "#fca5a5" : "#d6b48a";
+        spawnParticles(x, y, col, mat === "rubberband" ? 9 : 4, Math.min(180, speed * 0.45));
+      }
+
+      function stepPhysics(dt) {
+        // Compute desired tilt from Keyboard + Drag + Gyro
+        let kx = 0;
+        let ky = 0;
+        if (keys.has("arrowleft") || keys.has("a")) kx -= 1;
+        if (keys.has("arrowright") || keys.has("d")) kx += 1;
+        if (keys.has("arrowup") || keys.has("w")) ky -= 1;
+        if (keys.has("arrowdown") || keys.has("s")) ky += 1;
+
+        targetTiltX = clamp(kx + dragTiltX + gyroTiltX, -1, 1);
+        targetTiltY = clamp(ky + dragTiltY + gyroTiltY, -1, 1);
+
+        prevTiltX = tiltX;
+        prevTiltY = tiltY;
+        const smooth = 1 - Math.exp(-12 * dt);
+        tiltX += (targetTiltX - tiltX) * smooth;
+        tiltY += (targetTiltY - tiltY) * smooth;
+
+        const tiltRate = Math.hypot(tiltX - prevTiltX, tiltY - prevTiltY) / Math.max(dt, 0.001);
+
+        // Update 3D drawer perspective & bubble indicator
+        const rotY = tiltX * 11;
+        const rotX = -tiltY * 11;
+        if (slamTimer > 0) {
+          slamTimer = Math.max(0, slamTimer - dt);
+          const mag = (slamTimer / 0.28) * 9;
+          slamOffset.x = (Math.random() - 0.5) * mag * 2;
+          slamOffset.y = (Math.random() - 0.5) * mag * 2;
+        } else {
+          slamOffset.x = 0;
+          slamOffset.y = 0;
+        }
+
+        drawerShell.style.transform =
+          `translate3d(${slamOffset.x.toFixed(1)}px, ${slamOffset.y.toFixed(1)}px, 0) rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg)`;
+        drawerShadow.style.transform =
+          `translate3d(${(-tiltX * 22).toFixed(1)}px, ${(24 - tiltY * 18).toFixed(1)}px, -40px)`;
+        bubbleDot.style.transform =
+          `translate(calc(-50% + ${(tiltX * 7).toFixed(1)}px), calc(-50% + ${(tiltY * 7).toFixed(1)}px))`;
+
+        const tiltMag = Math.hypot(tiltX, tiltY);
+        tiltLabel.textContent = tiltMag < 0.08 ? "Level" : `${Math.round(tiltMag * 15)}° Tilt`;
+
+        if (!activeLevel) return;
+
+        if (!levelCleared) {
+          elapsed += dt;
+          timeStatEl.textContent = `${elapsed.toFixed(1)}s`;
+        }
+
+        // Check if marble is currently over a sticky note
+        let onSticky = false;
+        for (const n of noteStates) {
+          const dx = marble.x - n.x;
+          const dy = marble.y - n.y;
+          const cos = Math.cos(-n.rot);
+          const sin = Math.sin(-n.rot);
+          const lx = dx * cos - dy * sin;
+          const ly = dx * sin + dy * cos;
+          if (Math.abs(lx) < n.w / 2 && Math.abs(ly) < n.h / 2) {
+            onSticky = true;
+            n.curl = Math.min(1, n.curl + dt * 5);
+          } else {
+            n.curl = Math.max(0, n.curl - dt * 3);
+          }
+        }
+
+        // Sub-steps for rock-solid collisions
+        const SUB = 4;
+        const sdt = dt / SUB;
+        const GRAV = 980;
+
+        for (let s = 0; s < SUB; s++) {
+          if (marble.sunk) {
+            marble.sinkProgress = Math.min(1, marble.sinkProgress + sdt * 3.2);
+            const g = activeLevel.goal;
+            marble.x += (g.x - marble.x) * Math.min(1, sdt * 16);
+            marble.y += (g.y - marble.y) * Math.min(1, sdt * 16);
+            continue;
+          }
+
+          // Gravity & surface drag
+          marble.vx += tiltX * GRAV * sdt;
+          marble.vy += tiltY * GRAV * sdt;
+
+          const drag = onSticky ? 3.8 : 0.72;
+          const damp = Math.exp(-drag * sdt);
+          marble.vx *= damp;
+          marble.vy *= damp;
+
+          // Cap max speed so rubber bands never tunnel
+          const maxSpd = 820;
+          const spd = Math.hypot(marble.vx, marble.vy);
+          if (spd > maxSpd) {
+            marble.vx = (marble.vx / spd) * maxSpd;
+            marble.vy = (marble.vy / spd) * maxSpd;
+          }
+
+          marble.x += marble.vx * sdt;
+          marble.y += marble.vy * sdt;
+          marble.spinX += marble.vx * sdt;
+          marble.spinY += marble.vy * sdt;
+
+          // 1. Drawer outer wooden boundaries
+          const minX = WALL_PAD + marble.r;
+          const maxX = W - WALL_PAD - marble.r;
+          const minY = WALL_PAD + marble.r;
+          const maxY = H - WALL_PAD - marble.r;
+          const wallRest = 0.56;
+
+          if (marble.x < minX) {
+            marble.x = minX;
+            const imp = Math.abs(marble.vx);
+            marble.vx = imp * wallRest;
+            registerClink("wood", imp, marble.x - marble.r, marble.y);
+          } else if (marble.x > maxX) {
+            marble.x = maxX;
+            const imp = Math.abs(marble.vx);
+            marble.vx = -imp * wallRest;
+            registerClink("wood", imp, marble.x + marble.r, marble.y);
+          }
+          if (marble.y < minY) {
+            marble.y = minY;
+            const imp = Math.abs(marble.vy);
+            marble.vy = imp * wallRest;
+            registerClink("wood", imp, marble.x, marble.y - marble.r);
+          } else if (marble.y > maxY) {
+            marble.y = maxY;
+            const imp = Math.abs(marble.vy);
+            marble.vy = -imp * wallRest;
+            registerClink("wood", imp, marble.x, marble.y + marble.r);
+          }
+
+          // 2. Capsule wall obstacles (pencils, dividers, bent wire paperclips)
+          for (const w of activeLevel.walls) {
+            const cp = closestPointOnSeg(marble.x, marble.y, w.x1, w.y1, w.x2, w.y2);
+            const dx = marble.x - cp.x;
+            const dy = marble.y - cp.y;
+            const d = Math.hypot(dx, dy);
+            const minDist = marble.r + w.r;
+            if (d < minDist && d > 0.0001) {
+              const nx = dx / d;
+              const ny = dy / d;
+              marble.x = cp.x + nx * minDist;
+              marble.y = cp.y + ny * minDist;
+              const vn = marble.vx * nx + marble.vy * ny;
+              if (vn < 0) {
+                const rest = w.kind === "clipwire" ? 0.68 : 0.52;
+                marble.vx -= (1 + rest) * vn * nx;
+                marble.vy -= (1 + rest) * vn * ny;
+                const mat = w.kind === "clipwire" ? "paperclip" : "wood";
+                registerClink(mat, -vn, cp.x, cp.y);
+              }
+            }
+          }
+
+          // 3. Stretched rubber bands (elastic bounce + string vibration)
+          for (const b of bandAnims) {
+            const cp = closestPointOnSeg(marble.x, marble.y, b.x1, b.y1, b.x2, b.y2);
+            const dx = marble.x - cp.x;
+            const dy = marble.y - cp.y;
+            const d = Math.hypot(dx, dy);
+            const minDist = marble.r + 5;
+            if (d < minDist && d > 0.0001) {
+              const nx = dx / d;
+              const ny = dy / d;
+              marble.x = cp.x + nx * minDist;
+              marble.y = cp.y + ny * minDist;
+              const vn = marble.vx * nx + marble.vy * ny;
+              if (vn < 0) {
+                const bounceSpd = Math.max(240, -vn * b.boost);
+                marble.vx += (bounceSpd - vn) * nx;
+                marble.vy += (bounceSpd - vn) * ny;
+                b.vib = 1;
+                b.vibPhase = 0;
+                b.pullX = -nx * 14;
+                b.pullY = -ny * 14;
+                registerClink("rubberband", Math.max(200, -vn), cp.x, cp.y);
+              }
+            }
+          }
+
+          // 4. Items (mints, erasers, thumbtacks, rolling AAA batteries)
+          for (const it of dynItems) {
+            if (it.dynamic) {
+              it.vx += tiltX * GRAV * 0.45 * sdt;
+              it.vy += tiltY * GRAV * 0.45 * sdt;
+              it.vx *= Math.exp(-2.1 * sdt);
+              it.vy *= Math.exp(-2.1 * sdt);
+              it.x += it.vx * sdt;
+              it.y += it.vy * sdt;
+              it.angle += (it.vx + it.vy) * 0.015 * sdt;
+
+              // Keep dynamic battery inside drawer
+              if (it.x < WALL_PAD + it.r) { it.x = WALL_PAD + it.r; it.vx = Math.abs(it.vx) * 0.5; }
+              if (it.x > W - WALL_PAD - it.r) { it.x = W - WALL_PAD - it.r; it.vx = -Math.abs(it.vx) * 0.5; }
+              if (it.y < WALL_PAD + it.r) { it.y = WALL_PAD + it.r; it.vy = Math.abs(it.vy) * 0.5; }
+              if (it.y > H - WALL_PAD - it.r) { it.y = H - WALL_PAD - it.r; it.vy = -Math.abs(it.vy) * 0.5; }
+              for (const w of activeLevel.walls) {
+                const cp = closestPointOnSeg(it.x, it.y, w.x1, w.y1, w.x2, w.y2);
+                const wdx = it.x - cp.x;
+                const wdy = it.y - cp.y;
+                const wd = Math.hypot(wdx, wdy);
+                if (wd < it.r + w.r && wd > 0.001) {
+                  const nx = wdx / wd, ny = wdy / wd;
+                  it.x = cp.x + nx * (it.r + w.r);
+                  it.y = cp.y + ny * (it.r + w.r);
+                  const vn = it.vx * nx + it.vy * ny;
+                  if (vn < 0) {
+                    it.vx -= 1.4 * vn * nx;
+                    it.vy -= 1.4 * vn * ny;
+                  }
+                }
+              }
+            }
+
+            const dx = marble.x - it.x;
+            const dy = marble.y - it.y;
+            const d = Math.hypot(dx, dy);
+            const minDist = marble.r + it.r;
+            if (d < minDist && d > 0.0001) {
+              const nx = dx / d;
+              const ny = dy / d;
+              const overlap = minDist - d;
+              if (it.dynamic) {
+                marble.x += nx * overlap * 0.55;
+                marble.y += ny * overlap * 0.55;
+                it.x -= nx * overlap * 0.45;
+                it.y -= ny * overlap * 0.45;
+                const rvx = marble.vx - it.vx;
+                const rvy = marble.vy - it.vy;
+                const vn = rvx * nx + rvy * ny;
+                if (vn < 0) {
+                  const j = -1.62 * vn * 0.5;
+                  marble.vx += j * nx;
+                  marble.vy += j * ny;
+                  it.vx -= j * nx * 1.1;
+                  it.vy -= j * ny * 1.1;
+                  registerClink("paperclip", -vn, it.x + nx * it.r, it.y + ny * it.r);
+                }
+              } else {
+                marble.x = it.x + nx * minDist;
+                marble.y = it.y + ny * minDist;
+                const vn = marble.vx * nx + marble.vy * ny;
+                if (vn < 0) {
+                  const rest = it.kind === "eraser" ? 0.94 : it.kind === "tack" ? 0.78 : 0.62;
+                  marble.vx -= (1 + rest) * vn * nx;
+                  marble.vy -= (1 + rest) * vn * ny;
+                  registerClink(it.kind, -vn, it.x + nx * it.r, it.y + ny * it.r);
+                }
+              }
+            }
+          }
+
+          // 5. Loose pushable paperclips
+          for (const clip of dynClips) {
+            clip.vx += tiltX * GRAV * 0.16 * sdt;
+            clip.vy += tiltY * GRAV * 0.16 * sdt;
+            clip.vx *= Math.exp(-3.5 * sdt);
+            clip.vy *= Math.exp(-3.5 * sdt);
+            clip.va *= Math.exp(-4.0 * sdt);
+            clip.x += clip.vx * sdt;
+            clip.y += clip.vy * sdt;
+            clip.a += clip.va * sdt;
+
+            clip.x = clamp(clip.x, WALL_PAD + clip.r, W - WALL_PAD - clip.r);
+            clip.y = clamp(clip.y, WALL_PAD + clip.r, H - WALL_PAD - clip.r);
+
+            const dx = marble.x - clip.x;
+            const dy = marble.y - clip.y;
+            const d = Math.hypot(dx, dy);
+            const minDist = marble.r + clip.r;
+            if (d < minDist && d > 0.001) {
+              const nx = dx / d;
+              const ny = dy / d;
+              const overlap = minDist - d;
+              marble.x += nx * overlap * 0.25;
+              marble.y += ny * overlap * 0.25;
+              clip.x -= nx * overlap * 0.75;
+              clip.y -= ny * overlap * 0.75;
+
+              const rvx = marble.vx - clip.vx;
+              const rvy = marble.vy - clip.vy;
+              const vn = rvx * nx + rvy * ny;
+              if (vn < 0) {
+                marble.vx -= 0.45 * vn * nx;
+                marble.vy -= 0.45 * vn * ny;
+                clip.vx += 1.25 * vn * nx;
+                clip.vy += 1.25 * vn * ny;
+                clip.va += (Math.random() - 0.5) * 14;
+                registerClink("paperclip", -vn, clip.x, clip.y);
+              }
+            }
+          }
+
+          // 6. Goal keyhole magnetic pull & sink check
+          const g = activeLevel.goal;
+          const gdx = g.x - marble.x;
+          const gdy = g.y - marble.y;
+          const gd = Math.hypot(gdx, gdy);
+          if (gd < g.r + 12 && gd > 0.001) {
+            marble.vx += (gdx / gd) * 420 * sdt;
+            marble.vy += (gdy / gd) * 420 * sdt;
+          }
+          if (gd < g.r * 0.72) {
+            marble.sunk = true;
+            levelCleared = true;
+            AudioEngine.playUnlock();
+            spawnParticles(g.x, g.y, "#fde047", 24, 210);
+            clearTitleEl.textContent = `${activeLevel.name} Cleared!`;
+            clearDescEl.textContent = `Dropped into the secret keyhole in ${elapsed.toFixed(1)}s with ${clinks} clinks.`;
+            setTimeout(() => {
+              if (levelCleared) clearBanner.classList.add("show");
+            }, 340);
+          }
+        }
+
+        // Band spring vibration decay
+        for (const b of bandAnims) {
+          if (b.vib > 0) {
+            b.vib = Math.max(0, b.vib - dt * 2.1);
+            b.vibPhase += dt * 52;
+          }
+        }
+
+        // Particles update
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.life -= dt;
+          if (p.life <= 0) {
+            particles.splice(i, 1);
+            continue;
+          }
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.vx *= Math.exp(-3 * dt);
+          p.vy *= Math.exp(-3 * dt);
+        }
+
+        // Easter egg roach scurry
+        if (roach) {
+          roach.life -= dt;
+          roach.legPhase += dt * 40;
+          roach.x += roach.vx * dt;
+          roach.y += roach.vy * dt;
+          if (roach.x < 30 || roach.x > W - 30) roach.vx *= -1;
+          if (roach.y < 30 || roach.y > H - 30) roach.vy *= -1;
+          if (roach.life <= 0) roach = null;
+        }
+
+        AudioEngine.updateContinuous(Math.hypot(marble.vx, marble.vy), tiltRate, onSticky, marble.sunk);
+      }
+
+      // =========================================================
+      // CANVAS RENDERER
+      // =========================================================
+      function drawWoodBackground() {
+        // Warm oak/walnut base gradient
+        const grad = ctx.createLinearGradient(0, 0, W, H);
+        grad.addColorStop(0, "#a47144");
+        grad.addColorStop(0.5, "#8f5f36");
+        grad.addColorStop(1, "#794e2a");
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, W, H);
+
+        // Horizontal wood grain planks
+        ctx.save();
+        for (let y = 24; y < H; y += 26) {
+          ctx.strokeStyle = y % 52 === 0 ? "rgba(45, 22, 9, 0.18)" : "rgba(255, 220, 175, 0.06)";
+          ctx.lineWidth = y % 78 === 0 ? 2 : 1;
+          ctx.beginPath();
+          ctx.moveTo(0, y);
+          for (let x = 80; x <= W; x += 80) {
+            const wave = Math.sin(x * 0.012 + y * 0.09) * 3.5;
+            ctx.lineTo(x, y + wave);
+          }
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // Dust motes
+        for (const m of dustMotes) {
+          ctx.fillStyle = `rgba(255, 240, 210, ${m.a})`;
+          ctx.beginPath();
+          ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Dynamic directional inner bezel shadow from 3D tilt
+        const sx = -tiltX * 14;
+        const sy = -tiltY * 14;
+        ctx.save();
+        ctx.strokeStyle = "#3a2110";
+        ctx.lineWidth = WALL_PAD * 2;
+        ctx.strokeRect(0, 0, W, H);
+
+        // Inner bevel highlight/shadow
+        ctx.shadowColor = "rgba(0,0,0,0.55)";
+        ctx.shadowBlur = 16;
+        ctx.shadowOffsetX = sx;
+        ctx.shadowOffsetY = sy;
+        ctx.strokeStyle = "rgba(25, 12, 4, 0.7)";
+        ctx.lineWidth = 4;
+        ctx.strokeRect(WALL_PAD, WALL_PAD, W - WALL_PAD * 2, H - WALL_PAD * 2);
+        ctx.restore();
+
+        // Brass corner brackets
+        const corners = [
+          [WALL_PAD, WALL_PAD, 1, 1],
+          [W - WALL_PAD, WALL_PAD, -1, 1],
+          [WALL_PAD, H - WALL_PAD, 1, -1],
+          [W - WALL_PAD, H - WALL_PAD, -1, -1]
+        ];
+        ctx.fillStyle = "#d4a64a";
+        for (const [cx, cy, dx, dy] of corners) {
+          ctx.beginPath();
+          ctx.moveTo(cx, cy);
+          ctx.lineTo(cx + dx * 22, cy);
+          ctx.lineTo(cx, cy + dy * 22);
+          ctx.closePath();
+          ctx.fill();
+          ctx.fillStyle = "#6e4e16";
+          ctx.beginPath();
+          ctx.arc(cx + dx * 6, cy + dy * 6, 2, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = "#d4a64a";
+        }
+      }
+
+      function drawGoalKeyhole(g) {
+        const pulse = 0.5 + 0.5 * Math.sin(performance.now() * 0.005);
+        ctx.save();
+        ctx.translate(g.x, g.y);
+
+        // Mysterious glow halo
+        const glow = ctx.createRadialGradient(0, 0, g.r * 0.3, 0, 0, g.r * 1.9);
+        glow.addColorStop(0, `rgba(250, 204, 21, ${0.32 + pulse * 0.16})`);
+        glow.addColorStop(1, "rgba(250, 204, 21, 0)");
+        ctx.fillStyle = glow;
+        ctx.beginPath();
+        ctx.arc(0, 0, g.r * 1.9, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Brass escutcheon ring
+        ctx.fillStyle = "#cfa144";
+        ctx.beginPath();
+        ctx.arc(0, 0, g.r + 5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "#5c3d0c";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // Deep dark chute hole
+        ctx.fillStyle = "#090706";
+        ctx.beginPath();
+        ctx.arc(0, 0, g.r, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Keyhole notch silhouette
+        ctx.fillStyle = "rgba(250, 204, 21, 0.25)";
+        ctx.beginPath();
+        ctx.moveTo(-4, 4);
+        ctx.lineTo(4, 4);
+        ctx.lineTo(7, g.r - 3);
+        ctx.lineTo(-7, g.r - 3);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = "rgba(255,255,255,0.65)";
+        ctx.font = "bold 8px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("DROP", 0, -g.r - 9);
+        ctx.restore();
+      }
+
+      function drawStickyNotes() {
+        for (const n of noteStates) {
+          ctx.save();
+          ctx.translate(n.x, n.y);
+          ctx.rotate(n.rot);
+
+          // Drop shadow
+          ctx.fillStyle = "rgba(0, 0, 0, 0.24)";
+          ctx.fillRect(-n.w / 2 + 4, -n.h / 2 + 6, n.w, n.h);
+
+          // Note body
+          ctx.fillStyle = n.color;
+          ctx.beginPath();
+          const curlAmt = n.peeled ? 20 : 6 + n.curl * 8;
+          ctx.moveTo(-n.w / 2, -n.h / 2);
+          ctx.lineTo(n.w / 2, -n.h / 2);
+          ctx.lineTo(n.w / 2, n.h / 2 - curlAmt);
+          ctx.lineTo(n.w / 2 - curlAmt, n.h / 2);
+          ctx.lineTo(-n.w / 2, n.h / 2);
+          ctx.closePath();
+          ctx.fill();
+
+          // Top adhesive strip shade
+          ctx.fillStyle = "rgba(0, 0, 0, 0.06)";
+          ctx.fillRect(-n.w / 2, -n.h / 2, n.w, 16);
+
+          // Curled bottom-right corner flap
+          ctx.fillStyle = "rgba(0, 0, 0, 0.14)";
+          ctx.beginPath();
+          ctx.moveTo(n.w / 2, n.h / 2 - curlAmt);
+          ctx.lineTo(n.w / 2 - curlAmt, n.h / 2);
+          ctx.lineTo(n.w / 2 - curlAmt, n.h / 2 - curlAmt);
+          ctx.closePath();
+          ctx.fill();
+
+          // Handwritten-style scribble
+          ctx.fillStyle = n.secret ? "#991b1b" : "#334155";
+          ctx.font = "bold 11px ui-monospace, Menlo, monospace";
+          ctx.textAlign = "center";
+          const lines = n.text.split("\n");
+          const startY = -((lines.length - 1) * 14) / 2 + 6;
+          lines.forEach((line, idx) => {
+            ctx.fillText(line, 0, startY + idx * 14);
+          });
+
+          ctx.restore();
+        }
+      }
+
+      function drawWalls() {
+        for (const w of activeLevel.walls) {
+          const dx = w.x2 - w.x1;
+          const dy = w.y2 - w.y1;
+          const len = Math.hypot(dx, dy);
+          const ang = Math.atan2(dy, dx);
+
+          ctx.save();
+          ctx.translate(w.x1, w.y1);
+          ctx.rotate(ang);
+
+          // Shadow
+          ctx.fillStyle = "rgba(0,0,0,0.34)";
+          ctx.beginPath();
+          ctx.roundRect(0, -w.r + 4, len, w.r * 2, w.r);
+          ctx.fill();
+
+          if (w.kind === "pencil") {
+            // Yellow #2 pencil body + pink eraser + wood cone tip
+            const tipLen = Math.min(22, len * 0.16);
+            const eraserLen = Math.min(18, len * 0.14);
+            const bodyLen = Math.max(10, len - tipLen - eraserLen);
+
+            // Eraser
+            ctx.fillStyle = "#f472b6";
+            ctx.beginPath();
+            ctx.roundRect(-w.r * 0.4, -w.r, eraserLen + w.r * 0.4, w.r * 2, 5);
+            ctx.fill();
+
+            // Metal ferrule
+            ctx.fillStyle = "#cbd5e1";
+            ctx.fillRect(eraserLen - 3, -w.r, 10, w.r * 2);
+
+            // Yellow shaft
+            ctx.fillStyle = "#facc15";
+            ctx.fillRect(eraserLen + 7, -w.r, bodyLen - 7, w.r * 2);
+            ctx.fillStyle = "#eab308";
+            ctx.fillRect(eraserLen + 7, 1, bodyLen - 7, w.r - 1);
+
+            // Wood tip & graphite point
+            ctx.fillStyle = "#e7c196";
+            ctx.beginPath();
+            ctx.moveTo(eraserLen + bodyLen, -w.r);
+            ctx.lineTo(len + w.r * 0.4, 0);
+            ctx.lineTo(eraserLen + bodyLen, w.r);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.fillStyle = "#1e293b";
+            ctx.beginPath();
+            ctx.moveTo(len - 4, -3.5);
+            ctx.lineTo(len + w.r * 0.4, 0);
+            ctx.lineTo(len - 4, 3.5);
+            ctx.closePath();
+            ctx.fill();
+          } else if (w.kind === "clipwire") {
+            // Tangled metallic paperclip wire barrier
+            ctx.strokeStyle = "#94a3b8";
+            ctx.lineWidth = w.r * 1.15;
+            ctx.lineCap = "round";
+            ctx.beginPath();
+            ctx.moveTo(0, 0);
+            for (let x = 14; x < len; x += 18) {
+              const offset = ((x / 18) % 2 === 0 ? 1 : -1) * (w.r * 0.45);
+              ctx.lineTo(x, offset);
+            }
+            ctx.lineTo(len, 0);
+            ctx.stroke();
+
+            ctx.strokeStyle = "#f1f5f9";
+            ctx.lineWidth = 2.4;
+            ctx.beginPath();
+            ctx.moveTo(0, -1.5);
+            for (let x = 14; x < len; x += 18) {
+              const offset = ((x / 18) % 2 === 0 ? 1 : -1) * (w.r * 0.45) - 1.5;
+              ctx.lineTo(x, offset);
+            }
+            ctx.lineTo(len, -1.5);
+            ctx.stroke();
+          } else {
+            // Solid wooden divider
+            const wg = ctx.createLinearGradient(0, -w.r, 0, w.r);
+            wg.addColorStop(0, "#7c4c29");
+            wg.addColorStop(0.4, "#5b3519");
+            wg.addColorStop(1, "#3b200e");
+            ctx.fillStyle = wg;
+            ctx.beginPath();
+            ctx.roundRect(-w.r * 0.5, -w.r, len + w.r, w.r * 2, w.r * 0.6);
+            ctx.fill();
+            ctx.strokeStyle = "rgba(255, 220, 175, 0.16)";
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+          }
+
+          ctx.restore();
+        }
+      }
+
+      function drawRubberBands() {
+        for (const b of bandAnims) {
+          const mx = (b.x1 + b.x2) / 2;
+          const my = (b.y1 + b.y2) / 2;
+          const vibOffset = b.vib > 0 ? Math.sin(b.vibPhase) * b.vib * 16 : 0;
+          const dx = b.x2 - b.x1;
+          const dy = b.y2 - b.y1;
+          const len = Math.hypot(dx, dy) || 1;
+          const nx = -dy / len;
+          const ny = dx / len;
+          const cx = mx + nx * vibOffset;
+          const cy = my + ny * vibOffset;
+
+          // Band shadow
+          ctx.strokeStyle = "rgba(0,0,0,0.28)";
+          ctx.lineWidth = 6;
+          ctx.lineCap = "round";
+          ctx.beginPath();
+          ctx.moveTo(b.x1, b.y1 + 4);
+          ctx.quadraticCurveTo(cx, cy + 4, b.x2, b.y2 + 4);
+          ctx.stroke();
+
+          // Rubber band elastic line
+          ctx.strokeStyle = b.color;
+          ctx.lineWidth = 5;
+          ctx.beginPath();
+          ctx.moveTo(b.x1, b.y1);
+          ctx.quadraticCurveTo(cx, cy, b.x2, b.y2);
+          ctx.stroke();
+
+          ctx.strokeStyle = "rgba(255,255,255,0.3)";
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(b.x1, b.y1 - 1);
+          ctx.quadraticCurveTo(cx, cy - 1, b.x2, b.y2 - 1);
+          ctx.stroke();
+
+          // Brass anchor pins
+          [
+            [b.x1, b.y1],
+            [b.x2, b.y2]
+          ].forEach(([px, py]) => {
+            ctx.fillStyle = "#e0b354";
+            ctx.beginPath();
+            ctx.arc(px, py, 6, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = "#5c3d0c";
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+          });
+        }
+      }
+
+      function drawItemsAndClips() {
+        // Loose pushable paperclips
+        for (const c of dynClips) {
+          ctx.save();
+          ctx.translate(c.x, c.y);
+          ctx.rotate(c.a);
+          ctx.strokeStyle = "rgba(0,0,0,0.3)";
+          ctx.lineWidth = 2.6;
+          ctx.beginPath();
+          ctx.roundRect(-11, -4 + 2, 22, 8, 4);
+          ctx.stroke();
+
+          ctx.strokeStyle = "#e2e8f0";
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.roundRect(-11, -4, 22, 8, 4);
+          ctx.stroke();
+          ctx.strokeStyle = "#94a3b8";
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.roundRect(-7, -2, 13, 4, 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Static & dynamic office junk items
+        for (const it of dynItems) {
+          ctx.save();
+          ctx.translate(it.x, it.y);
+
+          // Shadow
+          ctx.fillStyle = "rgba(0, 0, 0, 0.32)";
+          ctx.beginPath();
+          ctx.arc(3, 5, it.r, 0, Math.PI * 2);
+          ctx.fill();
+
+          if (it.kind === "mint") {
+            // Half-eaten peppermint disc (missing a bite wedge!)
+            ctx.rotate(0.4);
+            ctx.fillStyle = "#f8fafc";
+            ctx.beginPath();
+            ctx.arc(0, 0, it.r, 0.45, Math.PI * 2 - 0.35);
+            ctx.lineTo(it.r * 0.25, 0);
+            ctx.closePath();
+            ctx.fill();
+
+            // Red peppermint swirl stripes
+            ctx.strokeStyle = "#ef4444";
+            ctx.lineWidth = 3;
+            for (let s = 1; s < 6; s++) {
+              const a = (s / 6) * Math.PI * 1.65 + 0.5;
+              ctx.beginPath();
+              ctx.moveTo(0, 0);
+              ctx.quadraticCurveTo(
+                Math.cos(a + 0.3) * it.r * 0.55,
+                Math.sin(a + 0.3) * it.r * 0.55,
+                Math.cos(a) * (it.r - 2),
+                Math.sin(a) * (it.r - 2)
+              );
+              ctx.stroke();
+            }
+          } else if (it.kind === "eraser") {
+            // Bouncy pink wedge eraser
+            ctx.rotate(-0.25);
+            ctx.fillStyle = "#f472b6";
+            ctx.beginPath();
+            ctx.arc(0, 0, it.r, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = "#db2777";
+            ctx.lineWidth = 2;
+            ctx.stroke();
+            ctx.fillStyle = "rgba(255,255,255,0.45)";
+            ctx.font = "bold 7px sans-serif";
+            ctx.textAlign = "center";
+            ctx.fillText("PINK", 0, 3);
+          } else if (it.kind === "battery") {
+            // Rolling copper-top battery puck
+            ctx.rotate(it.angle);
+            ctx.fillStyle = "#18181b";
+            ctx.beginPath();
+            ctx.arc(0, 0, it.r, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = "#d97706";
+            ctx.beginPath();
+            ctx.arc(0, 0, it.r, -0.9, 0.9);
+            ctx.fill();
+            ctx.fillStyle = "#fde68a";
+            ctx.font = "bold 8px sans-serif";
+            ctx.textAlign = "center";
+            ctx.fillText("AAA", -2, 3);
+          } else {
+            // Brass thumbtack
+            ctx.fillStyle = "#eab308";
+            ctx.beginPath();
+            ctx.arc(0, 0, it.r, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = "#fef08a";
+            ctx.beginPath();
+            ctx.arc(-2, -2, it.r * 0.35, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          ctx.restore();
+        }
+      }
+
+      function drawRoach() {
+        if (!roach) return;
+        ctx.save();
+        ctx.translate(roach.x, roach.y);
+        ctx.rotate(Math.atan2(roach.vy, roach.vx));
+        ctx.strokeStyle = "#1c1917";
+        ctx.lineWidth = 1.5;
+        for (let i = -1; i <= 1; i++) {
+          const wig = Math.sin(roach.legPhase + i) * 3;
+          ctx.beginPath();
+          ctx.moveTo(i * 4, 0);
+          ctx.lineTo(i * 5 + wig, -9);
+          ctx.moveTo(i * 4, 0);
+          ctx.lineTo(i * 5 - wig, 9);
+          ctx.stroke();
+        }
+        ctx.fillStyle = "#451a03";
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 9, 5, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawMarble() {
+        const scale = marble.sunk ? Math.max(0.05, 1 - marble.sinkProgress) : 1;
+        ctx.save();
+        ctx.translate(marble.x, marble.y);
+        ctx.scale(scale, scale);
+
+        // Dynamic drop shadow
+        ctx.fillStyle = "rgba(0, 0, 0, 0.42)";
+        ctx.beginPath();
+        ctx.arc(4 - tiltX * 4, 6 - tiltY * 4, marble.r, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Shiny chrome/glass marble sphere
+        const mg = ctx.createRadialGradient(
+          -marble.r * 0.35,
+          -marble.r * 0.35,
+          marble.r * 0.12,
+          0,
+          0,
+          marble.r
+        );
+        mg.addColorStop(0, "#ffffff");
+        mg.addColorStop(0.28, "#dbeafe");
+        mg.addColorStop(0.65, "#64748b");
+        mg.addColorStop(1, "#0f172a");
+
+        ctx.fillStyle = mg;
+        ctx.beginPath();
+        ctx.arc(0, 0, marble.r, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Subtle rolling swirl reflection
+        const rx = Math.sin(marble.spinX * 0.09) * 5;
+        const ry = Math.cos(marble.spinY * 0.09) * 5;
+        ctx.fillStyle = "rgba(255, 255, 255, 0.68)";
+        ctx.beginPath();
+        ctx.arc(-4 + rx * 0.25, -4 + ry * 0.25, 3.2, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
+      }
+
+      function drawParticles() {
+        for (const p of particles) {
+          ctx.globalAlpha = clamp(p.life / p.maxLife, 0, 1);
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+      }
+
+      function render() {
+        drawWoodBackground();
+        drawStickyNotes();
+        drawGoalKeyhole(activeLevel.goal);
+        drawRubberBands();
+        drawWalls();
+        drawItemsAndClips();
+        drawRoach();
+        drawMarble();
+        drawParticles();
+      }
+
+      // =========================================================
+      // MAIN ANIMATION LOOP
+      // =========================================================
+      let lastTime = performance.now();
+      function loop(now) {
+        const dt = Math.min(0.035, (now - lastTime) / 1000);
+        lastTime = now;
+        stepPhysics(dt);
+        render();
+        requestAnimationFrame(loop);
+      }
+
+      resizeStage();
+      loadLevel(LEVELS[0]);
+      requestAnimationFrame(loop);
+    })();
+  </script>
+
+<script>window.__BORED_AI_SLUG__="suspicious-desk-drawer-maze";</script>
+<script src="report-widget.js"></script>
+</body>
+</html>
